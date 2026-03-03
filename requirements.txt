@@ -1,0 +1,13 @@
+# Dependencias del sistema de impresión térmica
+pywin32==306
+pillow==10.0.1
+
+# Dependencias AWS SQS
+boto3==1.34.34
+botocore==1.34.34
+
+# Variables de entorno
+python-dotenv==1.0.1
+
+# Herramienta para crear ejecutables
+pyinstaller==6.1.0
