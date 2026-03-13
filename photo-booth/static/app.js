@@ -18,8 +18,10 @@ function showScreen(name) {
 }
 
 // Elements
-const fileInput   = document.getElementById('file-input');
+const fileCamera  = document.getElementById('file-camera');
+const fileGallery = document.getElementById('file-gallery');
 const btnCapture  = document.getElementById('btn-capture');
+const btnGallery  = document.getElementById('btn-gallery');
 const btnRetry    = document.getElementById('btn-retry');
 const errorCode   = document.getElementById('error-code');
 const errorMsg    = document.getElementById('error-msg');
@@ -30,13 +32,21 @@ let _pollTimer = null;
 // Event listeners
 // ---------------------------------------------------------------------------
 
-btnCapture.addEventListener('click', () => fileInput.click());
+btnCapture.addEventListener('click', () => fileCamera.click());
+btnGallery.addEventListener('click', () => fileGallery.click());
 btnRetry.addEventListener('click', resetToIdle);
 
-fileInput.addEventListener('change', () => {
-  const file = fileInput.files[0];
+fileCamera.addEventListener('change', () => {
+  const file = fileCamera.files[0];
   if (!file) return;
-  fileInput.value = '';  // reset so same file can be re-selected
+  fileCamera.value = '';
+  uploadPhoto(file);
+});
+
+fileGallery.addEventListener('change', () => {
+  const file = fileGallery.files[0];
+  if (!file) return;
+  fileGallery.value = '';
   uploadPhoto(file);
 });
 

@@ -146,7 +146,26 @@ body {
   background: #3a3a3a;
 }
 
-/* ---------- File input oculto ---------- */
-#file-input {
+/* ---------- Boton galeria (secundario) ---------- */
+#btn-gallery {
+  padding: 14px 28px;
+  border: 2px solid var(--surface);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+#btn-gallery:active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- File inputs ocultos ---------- */
+#file-camera,
+#file-gallery {
   display: none;
 }

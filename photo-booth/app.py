@@ -47,6 +47,7 @@ app = Flask(__name__, static_folder=_STATIC_DIR, static_url_path='/static')
 # ---------------------------------------------------------------------------
 _jobs: dict = {}
 _print_queue: queue.Queue = queue.Queue()
+_last_image_bytes: bytes | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -126,6 +127,9 @@ def api_print():
     if not _is_valid_image(image_bytes):
         return jsonify({"error": "E004", "message": error_codes.get_message("E004")}), 415
 
+    global _last_image_bytes
+    _last_image_bytes = image_bytes
+
     job_id = str(uuid.uuid4())[:8]
     _jobs[job_id] = {"status": "received", "error_code": None}
     _print_queue.put((job_id, image_bytes))
@@ -188,6 +192,17 @@ def _get_local_ip() -> str:
 # Entry point
 # ---------------------------------------------------------------------------
 
+def enqueue_reprint() -> str | None:
+    """Re-encola la última imagen recibida. Devuelve job_id o None si no hay."""
+    if _last_image_bytes is None:
+        return None
+    job_id = str(uuid.uuid4())[:8]
+    _jobs[job_id] = {"status": "received", "error_code": None}
+    _print_queue.put((job_id, _last_image_bytes))
+    logger.info(f"[{job_id}] Reprint job encolado")
+    return job_id
+
+
 def start_flask_thread():
     """Arranca Flask en un thread daemon (no bloquea el hilo principal)."""
     t = threading.Thread(
@@ -200,7 +215,11 @@ def start_flask_thread():
 def main():
     start_flask_thread()
     from gui import PhotoBoothWindow
-    PhotoBoothWindow(get_jobs=lambda: _jobs).run()
+    PhotoBoothWindow(
+        get_jobs=lambda: _jobs,
+        enqueue_reprint=enqueue_reprint,
+        has_last_image=lambda: _last_image_bytes is not None,
+    ).run()
 
 
 if __name__ == "__main__":

@@ -20,12 +20,10 @@ QR_SIZE    = 150   # px del QR en pantalla
 
 
 class PhotoBoothWindow:
-    def __init__(self, get_jobs: callable):
-        """
-        get_jobs: callable que devuelve el dict _jobs de app.py
-                  { job_id: { "status": str, "error_code": str|None } }
-        """
-        self._get_jobs = get_jobs
+    def __init__(self, get_jobs: callable, enqueue_reprint: callable, has_last_image: callable):
+        self._get_jobs       = get_jobs
+        self._enqueue_reprint = enqueue_reprint
+        self._has_last_image  = has_last_image
         self._url = self._build_url()
         self._root = None
         self._qr_photo = None  # mantener referencia para que no sea gc'd
@@ -61,12 +59,12 @@ class PhotoBoothWindow:
 
     def _build_window(self):
         root = tk.Tk()
-        root.title("Mati Photo Booth")
+        root.title("Tresanim Photo Booth")
         root.resizable(False, False)
         root.configure(bg="#1a1a1a")
 
         # Centrar ventana
-        w, h = 440, 370
+        w, h = 440, 410
         root.update_idletasks()
         x = (root.winfo_screenwidth()  - w) // 2
         y = (root.winfo_screenheight() - h) // 2
@@ -89,7 +87,7 @@ class PhotoBoothWindow:
         PAD = 16
 
         # --- Titulo ---
-        tk.Label(root, text="Mati Photo Booth", font=f_title,
+        tk.Label(root, text="Tresanim Photo Booth", font=f_title,
                  bg=BG, fg=TXT).pack(pady=(PAD, 6))
 
         # --- Impresora ---
@@ -186,13 +184,25 @@ class PhotoBoothWindow:
         )
         self._job_lbl.pack()
 
-        # --- Boton cerrar ---
+        # --- Repetir + Cerrar ---
+        btn_row = tk.Frame(root, bg=BG)
+        btn_row.pack(pady=(10, 0))
+
+        self._btn_reprint = tk.Button(
+            btn_row, text="Repetir ultima impresion", font=f_btn,
+            bg=SRF, fg=MUT, activebackground="#3a3a3a", activeforeground=TXT,
+            relief="flat", bd=0, padx=14, pady=6, cursor="hand2",
+            state="disabled",
+            command=self._on_reprint,
+        )
+        self._btn_reprint.pack(side="left", padx=(0, 8))
+
         tk.Button(
-            root, text="Cerrar", font=f_btn,
+            btn_row, text="Cerrar", font=f_btn,
             bg="#333333", fg=TXT, activebackground="#444444", activeforeground=TXT,
             relief="flat", bd=0, padx=20, pady=6, cursor="hand2",
             command=self._on_close,
-        ).pack(pady=(10, 0))
+        ).pack(side="left")
 
         self._root = root
 
@@ -203,7 +213,14 @@ class PhotoBoothWindow:
     def _refresh(self):
         self._update_printer_status()
         self._update_last_job()
+        self._update_reprint_button()
         self._root.after(REFRESH_MS, self._refresh)
+
+    def _update_reprint_button(self):
+        if self._has_last_image():
+            self._btn_reprint.config(state="normal", fg="#f0f0f0")
+        else:
+            self._btn_reprint.config(state="disabled", fg="#888888")
 
     def _update_printer_status(self):
         ok = thermal_bridge.is_available()
@@ -241,6 +258,9 @@ class PhotoBoothWindow:
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
+
+    def _on_reprint(self):
+        self._enqueue_reprint()
 
     def _on_printer_selected(self, _event=None):
         name = self._printer_var.get()

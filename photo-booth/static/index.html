@@ -6,23 +6,26 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Mati Photo Booth</title>
+  <title>Tresanim Photo Booth</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 
-  <!-- IDLE: boton para tomar foto -->
+  <!-- IDLE: botones de captura -->
   <div id="screen-idle" class="screen">
-    <button id="btn-capture" aria-label="Tomar foto">
+    <button id="btn-capture" aria-label="Sacar foto">
       <span class="icon">📷</span>
-      <span>Tomar Foto</span>
+      <span>Sacar Foto</span>
     </button>
-    <input
-      id="file-input"
-      type="file"
-      accept="image/*"
-      capture="environment"
-    >
+
+    <button id="btn-gallery" aria-label="Elegir de la galeria">
+      🖼 Elegir de la galería
+    </button>
+
+    <!-- Input camara (abre camara nativa) -->
+    <input id="file-camera"  type="file" accept="image/*" capture="environment">
+    <!-- Input galeria (abre selector de archivos/galeria) -->
+    <input id="file-gallery" type="file" accept="image/*">
   </div>
 
   <!-- SENDING: subiendo al server -->

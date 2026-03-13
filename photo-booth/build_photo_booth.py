@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Script de compilacion para generar MatiPhotoBooth.exe
+Script de compilacion para generar TresanimPhotoBooth.exe
 Usa PyInstaller para crear un ejecutable standalone con frontend incluido.
 """
 
@@ -17,12 +17,12 @@ def clean_build_dirs():
     print("Limpiando directorios de compilacion anteriores...")
 
     print("   Deteniendo proceso si esta activo...")
-    subprocess.run(['taskkill', '/F', '/IM', 'MatiPhotoBooth.exe'],
+    subprocess.run(['taskkill', '/F', '/IM', 'TresanimPhotoBooth.exe'],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
 
     dirs_to_clean = ['build', 'dist', '__pycache__']
-    files_to_clean = ['MatiPhotoBooth.spec']
+    files_to_clean = ['TresanimPhotoBooth.spec']
 
     for d in dirs_to_clean:
         if os.path.exists(d):
@@ -52,7 +52,7 @@ def build_executable():
         'pyinstaller',
         '--onefile',                        # Un solo archivo ejecutable
         '--noconsole',                      # Sin consola (tiene GUI tkinter)
-        '--name', 'MatiPhotoBooth',         # Nombre del ejecutable
+        '--name', 'TresanimPhotoBooth',         # Nombre del ejecutable
         '--icon', 'NONE',
         '--clean',
         '--noconfirm',
@@ -116,9 +116,9 @@ def main():
     print("\n" + "=" * 50)
     print("COMPILACION COMPLETADA")
     print("=" * 50)
-    print("\nEjecutable generado en: dist/MatiPhotoBooth.exe")
+    print("\nEjecutable generado en: dist/TresanimPhotoBooth.exe")
     print("\nPara ejecutar:")
-    print("  dist\\MatiPhotoBooth.exe")
+    print("  dist\\TresanimPhotoBooth.exe")
     print("\nAbrir la URL que muestra en consola desde el celular.")
 
 
