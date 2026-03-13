@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mati Photo Booth</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- IDLE: boton para tomar foto -->
+  <div id="screen-idle" class="screen">
+    <button id="btn-capture" aria-label="Tomar foto">
+      <span class="icon">📷</span>
+      <span>Tomar Foto</span>
+    </button>
+    <input
+      id="file-input"
+      type="file"
+      accept="image/*"
+      capture="environment"
+    >
+  </div>
+
+  <!-- SENDING: subiendo al server -->
+  <div id="screen-sending" class="screen">
+    <div class="spinner"></div>
+    <p class="status-label">Enviando...</p>
+  </div>
+
+  <!-- PROCESSING: procesando imagen -->
+  <div id="screen-processing" class="screen">
+    <div class="spinner"></div>
+    <p class="status-label">Procesando foto...</p>
+  </div>
+
+  <!-- PRINTING: enviando a impresora -->
+  <div id="screen-printing" class="screen">
+    <div class="printer-icon">🖨️</div>
+    <p class="status-label">Imprimiendo...</p>
+  </div>
+
+  <!-- DONE -->
+  <div id="screen-done" class="screen">
+    <div class="check-icon">✅</div>
+    <p class="status-label">Listo!</p>
+  </div>
+
+  <!-- ERROR -->
+  <div id="screen-error" class="screen">
+    <p class="error-code" id="error-code">E000</p>
+    <p class="error-msg" id="error-msg"></p>
+    <button id="btn-retry">Intentar de Nuevo</button>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
