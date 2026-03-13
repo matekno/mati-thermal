@@ -21,13 +21,35 @@ if _BASE not in sys.path:
 
 from printer import ThermalPrinter  # noqa: E402
 
+import win32print
+
 import config
 
 _printer = ThermalPrinter(config.PRINTER_NAME)
 
 
+def list_printers() -> list:
+    """Lista las impresoras instaladas en Windows."""
+    try:
+        printers = win32print.EnumPrinters(
+            win32print.PRINTER_ENUM_LOCAL | win32print.PRINTER_ENUM_CONNECTIONS,
+            None, 1,
+        )
+        return [p[2] for p in printers]
+    except Exception:
+        return []
+
+
+def set_printer(name: str):
+    """Cambia la impresora activa y persiste la seleccion."""
+    global _printer
+    config.PRINTER_NAME = name
+    config.save_setting('printer_name', name)
+    _printer = ThermalPrinter(name)
+
+
 def is_available() -> bool:
-    """Devuelve True si la impresora esta disponible."""
+    """Devuelve True si la impresora activa esta disponible."""
     return _printer.is_available()
 
 

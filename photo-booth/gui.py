@@ -7,7 +7,7 @@ Muestra QR escaneable, URL, estado de impresora y ultimo trabajo.
 
 import socket
 import tkinter as tk
-from tkinter import font as tkfont
+from tkinter import font as tkfont, ttk
 
 import qrcode
 from PIL import ImageTk
@@ -66,7 +66,7 @@ class PhotoBoothWindow:
         root.configure(bg="#1a1a1a")
 
         # Centrar ventana
-        w, h = 440, 340
+        w, h = 440, 370
         root.update_idletasks()
         x = (root.winfo_screenwidth()  - w) // 2
         y = (root.winfo_screenheight() - h) // 2
@@ -94,18 +94,45 @@ class PhotoBoothWindow:
 
         # --- Impresora ---
         printer_frame = tk.Frame(root, bg=BG)
-        printer_frame.pack()
+        printer_frame.pack(padx=PAD, fill="x")
 
         self._dot = tk.Label(printer_frame, text="●", font=f_label,
                              bg=BG, fg="#4caf50")
-        self._dot.pack(side="left", padx=(0, 4))
+        self._dot.pack(side="left", padx=(0, 6))
 
-        self._printer_lbl = tk.Label(
-            printer_frame,
-            text=f"{config.PRINTER_NAME}  —  verificando...",
-            font=f_label, bg=BG, fg=TXT,
+        # Combobox con la lista de impresoras
+        available = thermal_bridge.list_printers()
+        current   = config.PRINTER_NAME
+
+        # Asegurar que la seleccion actual figure en la lista
+        if current not in available:
+            available = [current] + available
+
+        self._printer_var = tk.StringVar(value=current)
+        style = ttk.Style(root)
+        style.theme_use("clam")
+        style.configure(
+            "PB.TCombobox",
+            fieldbackground="#2a2a2a", background="#2a2a2a",
+            foreground="#f0f0f0", selectbackground="#2a2a2a",
+            selectforeground="#f0f0f0", arrowcolor="#f0f0f0",
         )
-        self._printer_lbl.pack(side="left")
+        self._combo = ttk.Combobox(
+            printer_frame,
+            textvariable=self._printer_var,
+            values=available,
+            state="readonly",
+            style="PB.TCombobox",
+            width=28,
+        )
+        self._combo.pack(side="left", fill="x", expand=True)
+        self._combo.bind("<<ComboboxSelected>>", self._on_printer_selected)
+
+        self._printer_status_lbl = tk.Label(
+            printer_frame, text="verificando...",
+            font=f_small, bg=BG, fg=MUT,
+        )
+        self._printer_status_lbl.pack(side="left", padx=(8, 0))
 
         # --- Separador ---
         tk.Frame(root, height=1, bg=SRF).pack(fill="x", padx=PAD, pady=10)
@@ -182,14 +209,10 @@ class PhotoBoothWindow:
         ok = thermal_bridge.is_available()
         if ok:
             self._dot.config(fg="#4caf50")
-            self._printer_lbl.config(
-                text=f"{config.PRINTER_NAME}  —  disponible", fg="#f0f0f0"
-            )
+            self._printer_status_lbl.config(text="disponible", fg="#4caf50")
         else:
             self._dot.config(fg="#f44336")
-            self._printer_lbl.config(
-                text=f"{config.PRINTER_NAME}  —  sin conexion", fg="#f44336"
-            )
+            self._printer_status_lbl.config(text="sin conexion", fg="#f44336")
 
     def _update_last_job(self):
         jobs = self._get_jobs()
@@ -218,6 +241,11 @@ class PhotoBoothWindow:
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
+
+    def _on_printer_selected(self, _event=None):
+        name = self._printer_var.get()
+        thermal_bridge.set_printer(name)
+        self._update_printer_status()
 
     def _copy_url(self):
         self._root.clipboard_clear()
