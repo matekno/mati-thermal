@@ -58,6 +58,8 @@ def build_executable():
         '--noconfirm',
         '--add-data', 'static;static',      # Incluir carpeta static/
         '--add-data', f'{parent_printer};.',  # Incluir printer.py del padre
+        '--paths', '..',                    # Para que PyInstaller encuentre printer.py
+        '--hidden-import', 'printer',       # Bundlear printer como modulo
         '--hidden-import', 'win32print',
         '--hidden-import', 'win32api',
         '--hidden-import', 'win32con',

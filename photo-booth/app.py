@@ -33,8 +33,8 @@ logger = logging.getLogger(__name__)
 # Flask app
 # ---------------------------------------------------------------------------
 if getattr(sys, 'frozen', False):
-    # Ejecutable PyInstaller: archivos estaticos empaquetados junto al .exe
-    _STATIC_DIR = os.path.join(os.path.dirname(sys.executable), 'static')
+    # Ejecutable PyInstaller: static/ se extrae a sys._MEIPASS (temp dir)
+    _STATIC_DIR = os.path.join(sys._MEIPASS, 'static')
 else:
     _STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 

@@ -10,8 +10,8 @@ import os
 
 # Resolver ruta al directorio padre (donde vive printer.py)
 if getattr(sys, 'frozen', False):
-    # Ejecutable PyInstaller: printer.py fue empaquetado junto al .exe
-    _BASE = os.path.dirname(sys.executable)
+    # Ejecutable PyInstaller: printer.py se extrae a sys._MEIPASS (temp dir)
+    _BASE = sys._MEIPASS
 else:
     # Script normal: subir un nivel desde photo-booth/
     _BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
