@@ -55,8 +55,10 @@ PRINTER_NAME = (
 # ---------------------------------------------------------------------------
 # Pipeline de imagen
 # ---------------------------------------------------------------------------
-IMAGE_BRIGHTNESS          = float(os.environ.get("IMAGE_BRIGHTNESS", "1.3"))
-IMAGE_CONTRAST            = float(os.environ.get("IMAGE_CONTRAST", "1.4"))
+IMAGE_BRIGHTNESS          = float(os.environ.get("IMAGE_BRIGHTNESS", "1.6"))
+IMAGE_GAMMA               = float(os.environ.get("IMAGE_GAMMA", "1.8"))
+IMAGE_CONTRAST            = float(os.environ.get("IMAGE_CONTRAST", "1.1"))
+IMAGE_SHARPNESS           = float(os.environ.get("IMAGE_SHARPNESS", "1.5"))
 IMAGE_AUTOCONTRAST_CUTOFF = int(os.environ.get("IMAGE_AUTOCONTRAST_CUTOFF", "2"))
 IMAGE_PRINT_WIDTH         = int(os.environ.get("IMAGE_PRINT_WIDTH", "384"))
 
