@@ -68,6 +68,9 @@ def build_executable():
         '--hidden-import', 'PIL.ImageOps',
         '--hidden-import', 'PIL.ImageEnhance',
         '--hidden-import', 'PIL.ImageFilter',
+        '--hidden-import', 'PIL.ImageTk',
+        '--hidden-import', 'qrcode',
+        '--hidden-import', 'qrcode.image.pil',
         'app.py',
     ]
 

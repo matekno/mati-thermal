@@ -2,17 +2,21 @@
 # -*- coding: utf-8 -*-
 """
 Interfaz grafica del Photo Booth (tkinter)
-Muestra URL del servidor, estado de la impresora y ultimo trabajo.
+Muestra QR escaneable, URL, estado de impresora y ultimo trabajo.
 """
 
-import time
+import socket
 import tkinter as tk
 from tkinter import font as tkfont
+
+import qrcode
+from PIL import ImageTk
 
 import config
 import thermal_bridge
 
 REFRESH_MS = 2000  # cada 2s
+QR_SIZE    = 150   # px del QR en pantalla
 
 
 class PhotoBoothWindow:
@@ -24,6 +28,7 @@ class PhotoBoothWindow:
         self._get_jobs = get_jobs
         self._url = self._build_url()
         self._root = None
+        self._qr_photo = None  # mantener referencia para que no sea gc'd
 
     # ------------------------------------------------------------------
     # Public
@@ -40,7 +45,6 @@ class PhotoBoothWindow:
     # ------------------------------------------------------------------
 
     def _build_url(self) -> str:
-        import socket
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             s.connect(("8.8.8.8", 80))
@@ -50,6 +54,11 @@ class PhotoBoothWindow:
             ip = "127.0.0.1"
         return f"http://{ip}:{config.PORT}"
 
+    def _make_qr_photo(self) -> ImageTk.PhotoImage:
+        qr_pil = qrcode.make(self._url)
+        qr_pil = qr_pil.resize((QR_SIZE, QR_SIZE))
+        return ImageTk.PhotoImage(qr_pil)
+
     def _build_window(self):
         root = tk.Tk()
         root.title("Mati Photo Booth")
@@ -57,38 +66,38 @@ class PhotoBoothWindow:
         root.configure(bg="#1a1a1a")
 
         # Centrar ventana
-        w, h = 420, 290
-        root.geometry(f"{w}x{h}")
+        w, h = 440, 340
         root.update_idletasks()
-        x = (root.winfo_screenwidth() - w) // 2
+        x = (root.winfo_screenwidth()  - w) // 2
         y = (root.winfo_screenheight() - h) // 2
         root.geometry(f"{w}x{h}+{x}+{y}")
 
         root.protocol("WM_DELETE_WINDOW", self._on_close)
 
         # --- Fuentes ---
-        f_title  = tkfont.Font(family="Segoe UI", size=14, weight="bold")
-        f_label  = tkfont.Font(family="Segoe UI", size=10)
-        f_url    = tkfont.Font(family="Consolas",  size=11)
-        f_small  = tkfont.Font(family="Segoe UI", size=9)
-        f_btn    = tkfont.Font(family="Segoe UI", size=10)
+        f_title = tkfont.Font(family="Segoe UI", size=13, weight="bold")
+        f_label = tkfont.Font(family="Segoe UI", size=10)
+        f_url   = tkfont.Font(family="Consolas",  size=10)
+        f_small = tkfont.Font(family="Segoe UI", size=9)
+        f_btn   = tkfont.Font(family="Segoe UI", size=10)
 
-        PAD = 20
         BG  = "#1a1a1a"
         SRF = "#2a2a2a"
         ACC = "#f5a623"
         TXT = "#f0f0f0"
         MUT = "#888888"
+        PAD = 16
 
         # --- Titulo ---
         tk.Label(root, text="Mati Photo Booth", font=f_title,
-                 bg=BG, fg=TXT).pack(pady=(PAD, 4))
+                 bg=BG, fg=TXT).pack(pady=(PAD, 6))
 
         # --- Impresora ---
         printer_frame = tk.Frame(root, bg=BG)
         printer_frame.pack()
 
-        self._dot = tk.Label(printer_frame, text="●", font=f_label, bg=BG, fg="#4caf50")
+        self._dot = tk.Label(printer_frame, text="●", font=f_label,
+                             bg=BG, fg="#4caf50")
         self._dot.pack(side="left", padx=(0, 4))
 
         self._printer_lbl = tk.Label(
@@ -99,34 +108,49 @@ class PhotoBoothWindow:
         self._printer_lbl.pack(side="left")
 
         # --- Separador ---
-        tk.Frame(root, height=1, bg=SRF).pack(fill="x", padx=PAD, pady=12)
+        tk.Frame(root, height=1, bg=SRF).pack(fill="x", padx=PAD, pady=10)
 
-        # --- URL ---
-        tk.Label(root, text="Abrir en el celular:", font=f_small,
+        # --- Seccion central: QR izquierda | URL derecha ---
+        tk.Label(root, text="Escanear con el celular:", font=f_small,
                  bg=BG, fg=MUT).pack()
 
-        url_frame = tk.Frame(root, bg=SRF, bd=0)
-        url_frame.pack(padx=PAD, pady=(4, 0), fill="x")
+        center = tk.Frame(root, bg=BG)
+        center.pack(padx=PAD, pady=(8, 0))
+
+        # QR (fondo blanco para que el lector lo detecte bien)
+        self._qr_photo = self._make_qr_photo()
+        tk.Label(center, image=self._qr_photo, bg="white",
+                 relief="flat", bd=4).pack(side="left", padx=(0, 16))
+
+        # URL + boton copiar
+        right = tk.Frame(center, bg=BG)
+        right.pack(side="left", anchor="center")
+
+        tk.Label(right, text="URL:", font=f_small,
+                 bg=BG, fg=MUT).pack(anchor="w")
+
+        url_box = tk.Frame(right, bg=SRF)
+        url_box.pack(fill="x")
 
         self._url_entry = tk.Entry(
-            url_frame, font=f_url, bg=SRF, fg=ACC,
+            url_box, font=f_url, bg=SRF, fg=ACC,
             bd=0, relief="flat", readonlybackground=SRF,
-            state="readonly", justify="center",
+            state="readonly", justify="center", width=22,
         )
-        self._url_entry.pack(fill="x", ipady=8, padx=10)
+        self._url_entry.pack(ipady=6, padx=8)
         self._url_entry.config(state="normal")
         self._url_entry.insert(0, self._url)
         self._url_entry.config(state="readonly")
 
         tk.Button(
-            root, text="Copiar URL", font=f_btn,
+            right, text="Copiar URL", font=f_btn,
             bg=SRF, fg=TXT, activebackground="#3a3a3a", activeforeground=TXT,
             relief="flat", bd=0, cursor="hand2",
             command=self._copy_url,
-        ).pack(pady=(6, 0))
+        ).pack(pady=(8, 0), fill="x")
 
         # --- Separador ---
-        tk.Frame(root, height=1, bg=SRF).pack(fill="x", padx=PAD, pady=12)
+        tk.Frame(root, height=1, bg=SRF).pack(fill="x", padx=PAD, pady=10)
 
         # --- Ultimo trabajo ---
         self._job_lbl = tk.Label(
@@ -141,7 +165,7 @@ class PhotoBoothWindow:
             bg="#333333", fg=TXT, activebackground="#444444", activeforeground=TXT,
             relief="flat", bd=0, padx=20, pady=6, cursor="hand2",
             command=self._on_close,
-        ).pack(pady=(14, 0))
+        ).pack(pady=(10, 0))
 
         self._root = root
 
@@ -172,28 +196,24 @@ class PhotoBoothWindow:
         if not jobs:
             return
 
-        # Tomar el ultimo job insertado
         last_id, last_job = list(jobs.items())[-1]
         status = last_job.get("status", "?")
         error  = last_job.get("error_code")
 
         if status == "done":
-            icon = "Listo"
+            text  = f"Ultimo trabajo:  {last_id}  —  Listo"
             color = "#4caf50"
         elif status == "error":
-            icon = f"Error {error or ''}"
+            text  = f"Ultimo trabajo:  {last_id}  —  Error {error or ''}"
             color = "#f44336"
         elif status in ("printing", "processing", "received"):
-            icon = "Imprimiendo..."
+            text  = f"Ultimo trabajo:  {last_id}  —  Imprimiendo..."
             color = "#f5a623"
         else:
-            icon = status
+            text  = f"Ultimo trabajo:  {last_id}  —  {status}"
             color = "#888888"
 
-        self._job_lbl.config(
-            text=f"Ultimo trabajo:  {last_id}  —  {icon}",
-            fg=color,
-        )
+        self._job_lbl.config(text=text, fg=color)
 
     # ------------------------------------------------------------------
     # Actions
