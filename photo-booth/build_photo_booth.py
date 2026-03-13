@@ -51,7 +51,7 @@ def build_executable():
     cmd = [
         'pyinstaller',
         '--onefile',                        # Un solo archivo ejecutable
-        '--console',                        # CON consola para ver la URL y logs
+        '--noconsole',                      # Sin consola (tiene GUI tkinter)
         '--name', 'MatiPhotoBooth',         # Nombre del ejecutable
         '--icon', 'NONE',
         '--clean',

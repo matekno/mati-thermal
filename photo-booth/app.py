@@ -188,18 +188,19 @@ def _get_local_ip() -> str:
 # Entry point
 # ---------------------------------------------------------------------------
 
+def start_flask_thread():
+    """Arranca Flask en un thread daemon (no bloquea el hilo principal)."""
+    t = threading.Thread(
+        target=lambda: app.run(host=config.HOST, port=config.PORT, debug=False, threaded=True),
+        daemon=True,
+    )
+    t.start()
+
+
 def main():
-    local_ip = _get_local_ip()
-    printer_status = "disponible" if thermal_bridge.is_available() else "NO DISPONIBLE"
-
-    print("=" * 50)
-    print("  MATI PHOTO BOOTH")
-    print("=" * 50)
-    print(f"Impresora: {config.PRINTER_NAME} ({printer_status})")
-    print(f"Abrir en el celular: http://{local_ip}:{config.PORT}")
-    print("=" * 50)
-
-    app.run(host=config.HOST, port=config.PORT, debug=False, threaded=True)
+    start_flask_thread()
+    from gui import PhotoBoothWindow
+    PhotoBoothWindow(get_jobs=lambda: _jobs).run()
 
 
 if __name__ == "__main__":
