@@ -198,6 +198,13 @@ class PhotoBoothWindow:
         self._btn_reprint.pack(side="left", padx=(0, 8))
 
         tk.Button(
+            btn_row, text="Ajustes", font=f_btn,
+            bg=SRF, fg=TXT, activebackground="#3a3a3a", activeforeground=TXT,
+            relief="flat", bd=0, padx=14, pady=6, cursor="hand2",
+            command=self._open_settings,
+        ).pack(side="left", padx=(0, 8))
+
+        tk.Button(
             btn_row, text="Cerrar", font=f_btn,
             bg="#333333", fg=TXT, activebackground="#444444", activeforeground=TXT,
             relief="flat", bd=0, padx=20, pady=6, cursor="hand2",
@@ -261,6 +268,119 @@ class PhotoBoothWindow:
 
     def _on_reprint(self):
         self._enqueue_reprint()
+
+    def _open_settings(self):
+        """Abre ventana de ajustes del pipeline de imagen."""
+        if hasattr(self, '_settings_win') and self._settings_win.winfo_exists():
+            self._settings_win.lift()
+            return
+
+        BG  = "#1a1a1a"
+        SRF = "#2a2a2a"
+        TXT = "#f0f0f0"
+        MUT = "#888888"
+        ACC = "#f5a623"
+
+        win = tk.Toplevel(self._root)
+        win.title("Ajustes de imagen")
+        win.resizable(False, False)
+        win.configure(bg=BG)
+        win.grab_set()  # modal
+        self._settings_win = win
+
+        # Centrar sobre la ventana principal
+        win.update_idletasks()
+        pw, ph = 440, 410
+        px = self._root.winfo_x()
+        py = self._root.winfo_y()
+        ww, wh = 360, 310
+        win.geometry(f"{ww}x{wh}+{px + (pw-ww)//2}+{py + (ph-wh)//2}")
+
+        f_title = tkfont.Font(family="Segoe UI", size=11, weight="bold")
+        f_label = tkfont.Font(family="Segoe UI", size=9)
+        f_val   = tkfont.Font(family="Consolas",  size=9)
+        f_btn   = tkfont.Font(family="Segoe UI", size=10)
+        PAD = 16
+
+        tk.Label(win, text="Ajustes de imagen", font=f_title,
+                 bg=BG, fg=TXT).pack(pady=(PAD, 10))
+
+        sliders = {}
+
+        params = [
+            ("Brillo",    "IMAGE_BRIGHTNESS", config.DEFAULT_BRIGHTNESS),
+            ("Gamma",     "IMAGE_GAMMA",      config.DEFAULT_GAMMA),
+            ("Contraste", "IMAGE_CONTRAST",   config.DEFAULT_CONTRAST),
+            ("Nitidez",   "IMAGE_SHARPNESS",  config.DEFAULT_SHARPNESS),
+        ]
+
+        for label, attr, default in params:
+            row = tk.Frame(win, bg=BG)
+            row.pack(fill="x", padx=PAD, pady=3)
+
+            tk.Label(row, text=f"{label}:", font=f_label, bg=BG, fg=MUT,
+                     width=10, anchor="w").pack(side="left")
+
+            val_var = tk.DoubleVar(value=getattr(config, attr))
+
+            val_lbl = tk.Label(row, textvariable=val_var, font=f_val,
+                               bg=BG, fg=ACC, width=4)
+            val_lbl.pack(side="right")
+
+            def _fmt(v, lbl=val_lbl, var=val_var):
+                lbl.config(text=f"{float(v):.1f}")
+
+            scale = tk.Scale(
+                row, variable=val_var, from_=0.5, to=3.0, resolution=0.1,
+                orient="horizontal", length=190,
+                bg=BG, fg=TXT, troughcolor=SRF, highlightthickness=0,
+                activebackground=ACC, sliderrelief="flat",
+                showvalue=False,
+                command=lambda v, a=attr, var=val_var: (
+                    setattr(config, a, float(v)),
+                    var.set(round(float(v), 1)),
+                ),
+            )
+            scale.pack(side="left", padx=(4, 8))
+            sliders[attr] = (scale, val_var)
+
+        # Separador
+        tk.Frame(win, height=1, bg=SRF).pack(fill="x", padx=PAD, pady=10)
+
+        btn_row = tk.Frame(win, bg=BG)
+        btn_row.pack()
+
+        def _save():
+            config.save_setting('image_brightness', config.IMAGE_BRIGHTNESS)
+            config.save_setting('image_gamma',      config.IMAGE_GAMMA)
+            config.save_setting('image_contrast',   config.IMAGE_CONTRAST)
+            config.save_setting('image_sharpness',  config.IMAGE_SHARPNESS)
+            win.destroy()
+
+        def _restore():
+            for attr, default in [
+                ("IMAGE_BRIGHTNESS", config.DEFAULT_BRIGHTNESS),
+                ("IMAGE_GAMMA",      config.DEFAULT_GAMMA),
+                ("IMAGE_CONTRAST",   config.DEFAULT_CONTRAST),
+                ("IMAGE_SHARPNESS",  config.DEFAULT_SHARPNESS),
+            ]:
+                setattr(config, attr, default)
+                sliders[attr][1].set(default)
+
+        tk.Button(btn_row, text="Guardar", font=f_btn,
+                  bg=ACC, fg="#1a1a1a", activebackground="#d4891a",
+                  relief="flat", bd=0, padx=16, pady=6, cursor="hand2",
+                  command=_save).pack(side="left", padx=(0, 8))
+
+        tk.Button(btn_row, text="Restaurar defaults", font=f_btn,
+                  bg=SRF, fg=TXT, activebackground="#3a3a3a",
+                  relief="flat", bd=0, padx=16, pady=6, cursor="hand2",
+                  command=_restore).pack(side="left", padx=(0, 8))
+
+        tk.Button(btn_row, text="Cancelar", font=f_btn,
+                  bg=SRF, fg=MUT, activebackground="#3a3a3a",
+                  relief="flat", bd=0, padx=16, pady=6, cursor="hand2",
+                  command=win.destroy).pack(side="left")
 
     def _on_printer_selected(self, _event=None):
         name = self._printer_var.get()

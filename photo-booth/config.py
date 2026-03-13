@@ -38,6 +38,14 @@ def save_setting(key: str, value):
         pass
 
 
+def _get_float(key: str, env_var: str, default: float) -> float:
+    """settings.json > env var > hardcoded default"""
+    saved = _load_settings().get(key)
+    if saved is not None:
+        return float(saved)
+    return float(os.environ.get(env_var, str(default)))
+
+
 # ---------------------------------------------------------------------------
 # Servidor Flask
 # ---------------------------------------------------------------------------
@@ -53,12 +61,18 @@ PRINTER_NAME = (
 )
 
 # ---------------------------------------------------------------------------
-# Pipeline de imagen
+# Pipeline de imagen — defaults hardcodeados (usados por "Restaurar defaults")
 # ---------------------------------------------------------------------------
-IMAGE_BRIGHTNESS          = float(os.environ.get("IMAGE_BRIGHTNESS", "1.3"))
-IMAGE_GAMMA               = float(os.environ.get("IMAGE_GAMMA", "1.3"))
-IMAGE_CONTRAST            = float(os.environ.get("IMAGE_CONTRAST", "1.2"))
-IMAGE_SHARPNESS           = float(os.environ.get("IMAGE_SHARPNESS", "1.5"))
+DEFAULT_BRIGHTNESS = 1.3
+DEFAULT_GAMMA      = 1.3
+DEFAULT_CONTRAST   = 1.2
+DEFAULT_SHARPNESS  = 1.5
+
+# Valores activos: settings.json > env var > default
+IMAGE_BRIGHTNESS          = _get_float('image_brightness', 'IMAGE_BRIGHTNESS', DEFAULT_BRIGHTNESS)
+IMAGE_GAMMA               = _get_float('image_gamma',      'IMAGE_GAMMA',      DEFAULT_GAMMA)
+IMAGE_CONTRAST            = _get_float('image_contrast',   'IMAGE_CONTRAST',   DEFAULT_CONTRAST)
+IMAGE_SHARPNESS           = _get_float('image_sharpness',  'IMAGE_SHARPNESS',  DEFAULT_SHARPNESS)
 IMAGE_AUTOCONTRAST_CUTOFF = int(os.environ.get("IMAGE_AUTOCONTRAST_CUTOFF", "2"))
 IMAGE_PRINT_WIDTH         = int(os.environ.get("IMAGE_PRINT_WIDTH", "384"))
 
